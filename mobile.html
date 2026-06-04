@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#00f2fe">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>HypoGuard Mobile – Patient Companion App</title>
+    
+    <!-- CSS and Icon Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-phone: #0b0f19;
+            --card-glass: rgba(22, 30, 49, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --accent-teal: #05e3be;
+            --accent-purple: #9c27b0;
+            --success: #00e676;
+            --warning: #ffb300;
+            --danger: #ff3344;
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #05070c;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            overflow: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 172, 254, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.06) 0px, transparent 50%);
+        }
+
+        /* Responsive Desktop Wrapper styling a smartphone chassis */
+        .phone-container {
+            width: 385px;
+            height: 780px;
+            background-color: var(--bg-phone);
+            border: 11px solid #1e293b;
+            border-radius: 46px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* iPhone notch/dynamic island */
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 28px;
+            background-color: #1e293b;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            z-index: 1000;
+        }
+
+        /* Phone System Status Bar */
+        .phone-status-bar {
+            height: 40px;
+            padding: 0 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            z-index: 99;
+            background: linear-gradient(to bottom, rgba(11,15,25,0.8), transparent);
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Screen Content Panes */
+        .phone-screen {
+            flex: 1;
+            padding: 16px 20px 72px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Scrollbar for Phone Screen */
+        .phone-screen::-webkit-scrollbar {
+            width: 4px;
+        }
+        .phone-screen::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 2px;
+        }
+
+        /* Glass Cards */
+        .mobile-card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            transition: var(--transition);
+        }
+
+        .mobile-card:hover {
+            border-color: rgba(0, 242, 254, 0.25);
+            box-shadow: 0 6px 24px rgba(0, 242, 254, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .mobile-card:active {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(0);
+        }
+
+        /* Bottom Tab Navigator Bar */
+        .phone-nav-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: rgba(15, 23, 42, 0.92);
+            border-top: 1px solid var(--border-glass);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            align-items: center;
+            justify-items: center;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-item i {
+            font-size: 1.15rem;
+        }
+
+        .nav-item.active {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0,242,254,0.3);
+        }
+
+        /* iOS Home Indicator bar */
+        .home-indicator {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            z-index: 101;
+        }
+
+        /* Buttons & Forms */
+        .m-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .m-btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+            color: #060913;
+        }
+
+        .m-btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .m-btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+        }
+
+        .m-control {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .m-control:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Welcome/Auth screen styling */
+        .auth-screen-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-logo i {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-logo h2 {
+            font-size: 1.6rem;
+            margin-top: 8px;
+        }
+
+        /* Dashboard Ring Layout */
+        .dash-risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .dash-risk-badge.low { background: rgba(0, 230, 118, 0.1); color: var(--success); }
+        .dash-risk-badge.mod { background: rgba(255, 179, 0, 0.1); color: var(--warning); }
+        .dash-risk-badge.high { background: rgba(255, 51, 68, 0.1); color: var(--danger); }
+
+        .dash-vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .dash-card {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dash-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .dash-card-val {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .dash-card-unit {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-left: 2px;
+        }
+
+        /* BLE scanning simulation lists */
+        .ble-list-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        /* Sliders styling */
+        .m-slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .m-slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .m-slider-val {
+            color: var(--accent-cyan);
+            font-weight: 800;
+        }
+
+        .m-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+        }
+
+        .m-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 6px var(--accent-cyan);
+        }
+
+        /* SOS Alert Overlay View */
+        .sos-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #110609;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .sos-pulse-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(255, 51, 68, 0.1);
+            border: 2px solid var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: var(--danger);
+            box-shadow: 0 0 30px rgba(255, 51, 68, 0.2);
+            animation: sosPulse 1.2s infinite ease-in-out;
+            margin-bottom: 24px;
+        }
+
+        @keyframes sosPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 10px rgba(255, 51, 68, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(255, 51, 68, 0.5); }
+            100% { transform: scale(0.95); box-shadow: 0 0 10px rgba(255, 51, 68, 0.2); }
+        }
+
+        .sos-overlay h2 {
+            font-size: 1.5rem;
+            color: var(--danger);
+            margin-bottom: 8px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+
+        .sos-overlay p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Styled Mobile Device Chassis -->
+    <div class="phone-container">
+        
+        <!-- Apple dynamic island notch -->
+        <div class="phone-notch"></div>
+        
+        <!-- System Tray Status Bar -->
+        <div class="phone-status-bar">
+            <span id="phone-clock">22:56</span>
+            <div class="status-right">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full" style="color:var(--success);"></i>
+            </div>
+        </div>
+
+        <!-- Phone Active Workspace Screen -->
+        <div class="phone-screen" id="phone-screen-pane">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- SOS Red Alert Overlay Screen -->
+        <div class="sos-overlay" id="phone-sos-overlay">
+            <div class="sos-pulse-circle">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2>HIGH HYPO RISK</h2>
+            <p>Early hypoglycemia onset threshold reached.<br>Emergency alert relayed to Dr. Evelyn Archer and caregiver Sarah Jenkins.</p>
+            
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,51,68,0.15); border-radius:8px; padding:10px; width:100%; margin-bottom:24px; font-family:monospace; font-size:0.78rem; text-align:left;">
+                <div>Vitals: <span id="sos-vitals-info">Glucose: 48 mg/dL</span></div>
+                <div style="margin-top:2px;">Location: 40.71280, -74.00600</div>
+            </div>
+
+            <button class="m-btn m-btn-primary" onclick="dismissMobileSOS()" style="background:var(--danger); color:white; box-shadow: 0 0 15px rgba(255,51,68,0.3);"><i class="fa-solid fa-bell-slash"></i> Resolve & Cancel SOS</button>
+        </div>
+
+        <!-- Bottom Navigator Tabs Bar -->
+        <nav class="phone-nav-bar" id="phone-navigation" style="display:none;">
+            <div class="nav-item active" id="btn-tab-dash" onclick="switchMobileTab('dash')">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>Monitor</span>
+            </div>
+            <div class="nav-item" id="btn-tab-journal" onclick="switchMobileTab('journal')">
+                <i class="fa-solid fa-clipboard-user"></i>
+                <span>Journal</span>
+            </div>
+            <div class="nav-item" id="btn-tab-ble" onclick="switchMobileTab('ble')">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span>Sensors</span>
+            </div>
+            <div class="nav-item" id="btn-tab-profile" onclick="switchMobileTab('profile')">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Account</span>
+            </div>
+        </nav>
+
+        <!-- Home swipe indicator -->
+        <div class="home-indicator"></div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="app.js"></script>
+    <script>
+        // Shared database helper pointer from app.js
+        let sessionToken = null;
+        let loggedUser = null;
+        let activeMobileTab = "dash";
+        let localTelemetryLoop = null;
+
+        // Custom mobile clock sync
+        function updatePhoneClock() {
+            const now = new Date();
+            document.getElementById("phone-clock").innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updatePhoneClock, 30000);
+        updatePhoneClock();
+
+        // 1. Initial State Router Check
+        window.addEventListener("load", () => {
+            if (localStorage.getItem("hypoguard_db") === null) {
+                // seed DB from app.js if needed
+                initDb();
+            }
+            renderView();
+            initMobileTelemetryLoop();
+        });
+
+        function renderView() {
+            const screen = document.getElementById("phone-screen-pane");
+            const nav = document.getElementById("phone-navigation");
+
+            if (!sessionToken) {
+                nav.style.display = "none";
+                screen.innerHTML = renderAuthScreen();
+            } else {
+                nav.style.display = "grid";
+                if (activeMobileTab === "dash") {
+                    screen.innerHTML = renderDashboardView();
+                } else if (activeMobileTab === "journal") {
+                    screen.innerHTML = renderJournalView();
+                } else if (activeMobileTab === "ble") {
+                    screen.innerHTML = renderBleView();
+                } else if (activeMobileTab === "profile") {
+                    screen.innerHTML = renderProfileView();
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. AUTH VIEW RENDERERS & ACTIONS
+        // ==========================================
+        function renderAuthScreen() {
+            return `
+                <div class="auth-screen-container">
+                    <div class="auth-logo">
+                        <i class="fa-solid fa-shield-heart"></i>
+                        <h2>HypoGuard</h2>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:2px;">Patient Companion App</p>
+                    </div>
+
+                    <div class="mobile-card" style="margin-bottom:0;">
+                        <h3 style="font-size:1.1rem; margin-bottom:14px; text-align:center;">Onboard Security</h3>
+                        <form onsubmit="handleMobileAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                <label style="font-size:0.75rem; color:var(--text-secondary);">Patient Email</label>
+                                <input type="email" id="mob-email" class="m-control" value="patient@hypoguard.health" required>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:4px; margin-bottom:4px;">
+                                <label style="font-size:0.75rem; color:var(--text-secondary);">Security PIN</label>
+                                <input type="password" id="mob-pass" class="m-control" value="patient123" required>
+                            </div>
+                            <button type="submit" class="m-btn m-btn-primary" style="margin-top:6px;">Patient Sign In</button>
+                        </form>
+                    </div>
+                    <a href="index.html" style="display: block; text-align: center; font-size: 0.85rem; color: var(--accent-cyan); margin-top: 20px; text-decoration: none; font-weight: 600; transition: var(--transition);"><i class="fa-solid fa-arrow-left"></i> Back to Main Site</a>
+                </div>
+            `;
+        }
+
+        function handleMobileAuthSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById("mob-email").value;
+            const password = document.getElementById("mob-pass").value;
+
+            // Direct call to shared API gateway
+            const res = apiGateway.handle("POST", "/api/auth/login", null, JSON.stringify({ email, password }));
+
+            if (res.status === 200) {
+                if (res.response.user.role !== "patient") {
+                    alert("Unauthorized. Mobile app access is restricted to Patient profiles only.");
+                    return;
+                }
+                sessionToken = res.response.token;
+                loggedUser = res.response.user;
+                activeMobileTab = "dash";
+                renderView();
+            } else {
+                alert(`Sign In Failed: ${res.response.error}`);
+            }
+        }
+
+        function handleMobileSignOut() {
+            sessionToken = null;
+            loggedUser = null;
+            // Disconnect ble
+            bleConnected = false;
+            bleDeviceName = null;
+            renderView();
+        }
+
+        function switchMobileTab(tab) {
+            activeMobileTab = tab;
+            document.querySelectorAll(".phone-nav-bar .nav-item").forEach(item => {
+                item.classList.remove("active");
+            });
+            const activeNav = document.getElementById(`btn-tab-${tab}`);
+            if (activeNav) activeNav.classList.add("active");
+            renderView();
+        }
+
+        // ==========================================
+        // 3. DASHBOARD VIEWS & TRANSMIT LOOPS
+        // ==========================================
+        function renderDashboardView() {
+            // Find patient context
+            const patient = db.findOne("patients", { userId: loggedUser._id });
+            const sData = db.find("sensorData", { patientId: patient._id });
+            const latest = sData.length > 0 ? sData[sData.length - 1] : simulatedVitals;
+
+            const pred = db.find("predictions", { patientId: patient._id }).slice(-1)[0];
+            const riskStr = pred ? pred.riskLevel : "Normal";
+            let classLvl = "low";
+            if (riskStr === "Moderate Risk") classLvl = "mod";
+            if (riskStr === "High Risk") classLvl = "high";
+
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <div>
+                        <h2 style="font-size:1.4rem; font-weight:800;">Companion Deck</h2>
+                        <span style="font-size:0.75rem; color:var(--text-secondary);"><i class="fa-solid fa-circle-check" style="color:var(--success);"></i> Sync status: Connected</span>
+                    </div>
+                    <span class="dash-risk-badge ${classLvl}" id="mob-dash-risk">${riskStr}</span>
+                </div>
+
+                <!-- Circular Ring Gauge Mockup -->
+                <div class="mobile-card" style="display:flex; align-items:center; justify-content:space-between; padding:20px;">
+                    <div>
+                        <h4 style="font-size:0.8rem; color:var(--text-secondary); font-weight:600;">Early Detection Risk</h4>
+                        <div style="font-size:2.2rem; font-weight:800; margin-top:2px;" id="mob-risk-score-lbl">${pred ? Math.round(pred.probabilities.severe + pred.probabilities.moderate/2) : '0'}%</div>
+                        <span style="font-size:0.74rem; color:var(--text-secondary);" id="mob-confidence-lbl">Model Confidence: ${pred ? pred.confidence : '99'}%</span>
+                    </div>
+                    <div style="width:72px; height:72px; position:relative; display:flex; align-items:center; justify-content:center;">
+                        <!-- Custom CSS semi-arc loader simulated -->
+                        <div style="position:absolute; width:100%; height:100%; border-radius:50%; border:6px solid rgba(255,255,255,0.05);"></div>
+                        <div style="position:absolute; width:100%; height:100%; border-radius:50%; border:6px solid transparent; border-top-color:var(--accent-cyan); border-right-color:var(--accent-blue);"></div>
+                        <i class="fa-solid fa-brain" style="font-size:1.6rem; color:var(--accent-cyan);"></i>
+                    </div>
+                </div>
+
+                <div class="dash-vitals-grid">
+                    <div class="mobile-card dash-card" style="border-left: 3px solid var(--accent-cyan);">
+                        <div class="dash-card-header"><span>Glucose</span><i class="fa-solid fa-droplet" style="color:var(--accent-cyan);"></i></div>
+                        <div class="dash-card-val" id="m-val-glucose">${latest.glucose}<span class="dash-card-unit">mg/dL</span></div>
+                    </div>
+                    <div class="mobile-card dash-card" style="border-left: 3px solid var(--danger);">
+                        <div class="dash-card-header"><span>Pulse</span><i class="fa-solid fa-heart-pulse" style="color:var(--danger);"></i></div>
+                        <div class="dash-card-val" id="m-val-heartRate">${latest.heartRate}<span class="dash-card-unit">BPM</span></div>
+                    </div>
+                    <div class="mobile-card dash-card" style="border-left: 3px solid var(--accent-teal);">
+                        <div class="dash-card-header"><span>Oxygen</span><i class="fa-solid fa-lungs" style="color:var(--accent-teal);"></i></div>
+                        <div class="dash-card-val" id="m-val-spo2">${latest.spo2 || 98}<span class="dash-card-unit">%</span></div>
+                    </div>
+                    <div class="mobile-card dash-card" style="border-left: 3px solid var(--warning);">
+                        <div class="dash-card-header"><span>Tremor Index</span><i class="fa-solid fa-wave-square" style="color:var(--warning);"></i></div>
+                        <div class="dash-card-val" id="m-val-tremor">${latest.tremorIndex || 1.0}<span class="dash-card-unit">Hz</span></div>
+                    </div>
+                </div>
+
+                <div class="mobile-card" style="margin-top:10px;">
+                    <h3 style="font-size:0.9rem; margin-bottom:8px;"><i class="fa-solid fa-tower-broadcast"></i> Transmitter Synching</h3>
+                    <div style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4;" id="mob-sync-log">
+                        ${bleConnected ? `Simulated transmitter '${bleDeviceName}' streaming GATT signals...` : 'Transmitter offline. Go to Sensors tab to scan and pair BLE nodes.'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function initMobileTelemetryLoop() {
+            if (localTelemetryLoop) return;
+            
+            // Loop runs continuously in background
+            localTelemetryLoop = setInterval(() => {
+                if (!sessionToken || !bleConnected) return;
+
+                // Random variance simulation
+                simulatedVitals.heartRate += Math.round((Math.random() - 0.5) * 2);
+                simulatedVitals.gsr += Math.round((Math.random() - 0.5) * 6);
+                simulatedVitals.skinTemperature = parseFloat((simulatedVitals.skinTemperature + (Math.random() - 0.5) * 0.05).toFixed(2));
+                simulatedVitals.glucose += Math.round((Math.random() - 0.5) * 2);
+                simulatedVitals.spo2 = Math.round(simulatedVitals.spo2 + (Math.random() - 0.5) * 0.5);
+                simulatedVitals.tremorIndex = parseFloat((simulatedVitals.tremorIndex + (Math.random() - 0.5) * 0.2).toFixed(2));
+
+                if (simulatedVitals.heartRate < 50) simulatedVitals.heartRate = 50;
+                if (simulatedVitals.heartRate > 150) simulatedVitals.heartRate = 150;
+                if (simulatedVitals.glucose < 40) simulatedVitals.glucose = 40;
+                if (simulatedVitals.glucose > 160) simulatedVitals.glucose = 160;
+                if (simulatedVitals.spo2 < 80) simulatedVitals.spo2 = 80;
+                if (simulatedVitals.spo2 > 100) simulatedVitals.spo2 = 100;
+                if (simulatedVitals.tremorIndex < 0.2) simulatedVitals.tremorIndex = 0.2;
+                if (simulatedVitals.tremorIndex > 12) simulatedVitals.tremorIndex = 12;
+
+                // Pull context routine inputs from storage
+                const patient = db.findOne("patients", { userId: loggedUser._id });
+                if (!patient) return;
+
+                // API Gateway upload
+                const res = apiGateway.handle(
+                    "POST",
+                    "/api/sensor/upload",
+                    { Authorization: `Bearer ${sessionToken}` },
+                    JSON.stringify(simulatedVitals)
+                );
+
+                // If active view dashboard, update live metrics
+                if (activeMobileTab === "dash") {
+                    const g = document.getElementById("m-val-glucose");
+                    const hr = document.getElementById("m-val-heartRate");
+                    const o = document.getElementById("m-val-spo2");
+                    const t = document.getElementById("m-val-tremor");
+                    
+                    if (g) g.innerHTML = `${simulatedVitals.glucose}<span class="dash-card-unit">mg/dL</span>`;
+                    if (hr) hr.innerHTML = `${simulatedVitals.heartRate}<span class="dash-card-unit">BPM</span>`;
+                    if (o) o.innerHTML = `${simulatedVitals.spo2}<span class="dash-card-unit">%</span>`;
+                    if (t) t.innerHTML = `${simulatedVitals.tremorIndex}<span class="dash-card-unit">Hz</span>`;
+
+                    // Risk status
+                    const activePredictions = db.find("predictions", { patientId: patient._id });
+                    if (activePredictions.length > 0) {
+                        const latestPred = activePredictions[activePredictions.length - 1];
+                        const risk = document.getElementById("mob-dash-risk");
+                        const score = document.getElementById("mob-risk-score-lbl");
+                        const confidence = document.getElementById("mob-confidence-lbl");
+
+                        if (risk) {
+                            risk.innerText = latestPred.riskLevel;
+                            risk.className = "dash-risk-badge " + (latestPred.riskLevel === "High Risk" ? "high" : latestPred.riskLevel === "Moderate Risk" ? "mod" : "low");
+                        }
+                        if (score) score.innerText = `${Math.round(latestPred.probabilities.severe + latestPred.probabilities.moderate/2)}%`;
+                        if (confidence) confidence.innerText = `Model Confidence: ${latestPred.confidence}%`;
+                    }
+                }
+
+                // If active view is sensors (ble), update the injector sliders live
+                if (activeMobileTab === "ble") {
+                    syncMobileSlidersToSimulated();
+                }
+
+                // Check overlay trigger status
+                if (res.response && res.response.alertTriggered) {
+                    triggerMobileSOSOverlay(simulatedVitals);
+                }
+            }, 1000);
+        }
+
+        // ==========================================
+        // 4. JOURNAL VIEWS & DATA LOGGING
+        // ==========================================
+        function renderJournalView() {
+            const patient = db.findOne("patients", { userId: loggedUser._id });
+            return `
+                <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:12px;">Routine Journal</h2>
+                <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:20px;">Input carbohydrates eaten, workout duration, and hours elapsed since last meal to feed context parameters into the ML engine.</p>
+                
+                <form onsubmit="handleMobileJournalSubmit(event)" style="display:flex; flex-direction:column; gap:16px;">
+                    <div class="mobile-card">
+                        <div class="m-slider-row">
+                            <div class="m-slider-header"><span>Body Weight</span><span class="m-slider-val" id="val-journal-weight">${patient.weight || 70} kg</span></div>
+                            <input type="range" class="m-slider" id="journal-slider-weight" min="40" max="130" value="${patient.weight || 70}" oninput="document.getElementById('val-journal-weight').innerText = this.value + ' kg'">
+                        </div>
+                        <div class="m-slider-row">
+                            <div class="m-slider-header"><span>Carbohydrates Eaten</span><span class="m-slider-val" id="val-journal-carbs">${patient.carbs || 60} g</span></div>
+                            <input type="range" class="m-slider" id="journal-slider-carbs" min="0" max="150" value="${patient.carbs || 60}" oninput="document.getElementById('val-journal-carbs').innerText = this.value + ' g'">
+                        </div>
+                        <div class="m-slider-row">
+                            <div class="m-slider-header"><span>Exercise Duration</span><span class="m-slider-val" id="val-journal-duration">${patient.activityDuration || 20} min</span></div>
+                            <input type="range" class="m-slider" id="journal-slider-duration" min="0" max="120" value="${patient.activityDuration || 20}" oninput="document.getElementById('val-journal-duration').innerText = this.value + ' min'">
+                        </div>
+                        <div class="m-slider-row" style="margin-bottom:0;">
+                            <div class="m-slider-header"><span>Hours since last meal</span><span class="m-slider-val" id="val-journal-hours">${patient.lastMealHours || 2} h</span></div>
+                            <input type="range" class="m-slider" id="journal-slider-hours" min="0" max="12" value="${patient.lastMealHours || 2}" oninput="document.getElementById('val-journal-hours').innerText = this.value + ' h'">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="m-btn m-btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Update Context Vector</button>
+                </form>
+            `;
+        }
+
+        function handleMobileJournalSubmit(event) {
+            event.preventDefault();
+            const weight = document.getElementById("journal-slider-weight").value;
+            const carbs = document.getElementById("journal-slider-carbs").value;
+            const activityDuration = document.getElementById("journal-slider-duration").value;
+            const lastMealHours = document.getElementById("journal-slider-hours").value;
+
+            const res = apiGateway.handle(
+                "POST",
+                "/api/patient/context",
+                { Authorization: `Bearer ${sessionToken}` },
+                JSON.stringify({ weight, carbs, activityDuration, lastMealHours })
+            );
+
+            if (res.status === 200) {
+                alert("Context matrix synched to healthcare portal.");
+                switchMobileTab("dash");
+                renderView();
+            }
+        }
+
+        // ==========================================
+        // 5. HARDWARE DEVICE SENSORS VIEW & SLIDERS
+        // ==========================================
+        function renderBleView() {
+            return `
+                <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:12px;">Wearable Sensors</h2>
+                
+                <div class="mobile-card">
+                    <h3 style="font-size:0.95rem; margin-bottom:10px;"><i class="fa-solid fa-bluetooth"></i> Bluetooth Transceiver</h3>
+                    <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:14px;">Pair with hardware patches or bind the simulator deck.</p>
+                    
+                    ${bleConnected ? `
+                        <div style="background:rgba(0,230,118,0.05); padding:10px; border-radius:8px; border:1px solid rgba(0,230,118,0.2); font-size:0.8rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span>Connected: <strong>${bleDeviceName}</strong></span>
+                            <i class="fa-solid fa-link" style="color:var(--success);"></i>
+                        </div>
+                        <button class="m-btn m-btn-secondary" onclick="disconnectMobileBle()"><i class="fa-solid fa-power-off"></i> Disconnect Sensor</button>
+                    ` : `
+                        <button class="m-btn m-btn-primary" onclick="scanMobileBle()" style="margin-bottom:8px;"><i class="fa-solid fa-magnifying-glass"></i> Scan For Devices</button>
+                        <button class="m-btn m-btn-secondary" onclick="connectMobileSimulator()"><i class="fa-solid fa-laptop-code"></i> Connect Simulator patch</button>
+                    `}
+                </div>
+
+                <div id="mob-ble-discovered-pane" style="display:none; margin-bottom:14px;">
+                    <h3>Discovered GATT Nodes</h3>
+                    <div id="mob-ble-list" style="margin-top:8px;"></div>
+                </div>
+
+                <div class="mobile-card" style="background:rgba(255, 51, 68, 0.02); border-color:rgba(255,51,68,0.1);">
+                    <h3 style="font-size:0.95rem; margin-bottom:12px; color:var(--danger);"><i class="fa-solid fa-sliders"></i> Patch Telemetry Injector</h3>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px;">Inject extreme metrics to validate alarms.</p>
+                    
+                    <div class="m-slider-row">
+                        <div class="m-slider-header"><span>Blood Sugar</span><span class="m-slider-val" id="val-inj-glucose">${simulatedVitals.glucose} mg/dL</span></div>
+                        <input type="range" class="m-slider" id="mob-slider-glucose" min="40" max="150" value="${simulatedVitals.glucose}" oninput="updateSimulatedVital('glucose', this.value); document.getElementById('val-inj-glucose').innerText = this.value + ' mg/dL'">
+                    </div>
+                    <div class="m-slider-row">
+                        <div class="m-slider-header"><span>Pulse Rate</span><span class="m-slider-val" id="val-inj-hr">${simulatedVitals.heartRate} BPM</span></div>
+                        <input type="range" class="m-slider" id="mob-slider-heartRate" min="50" max="140" value="${simulatedVitals.heartRate}" oninput="updateSimulatedVital('heartRate', this.value); document.getElementById('val-inj-hr').innerText = this.value + ' BPM'">
+                    </div>
+                    <div class="m-slider-row">
+                        <div class="m-slider-header"><span>Oxygen (SpO2)</span><span class="m-slider-val" id="val-inj-spo2">${simulatedVitals.spo2 || 98} %</span></div>
+                        <input type="range" class="m-slider" id="mob-slider-spo2" min="80" max="100" value="${simulatedVitals.spo2 || 98}" oninput="updateSimulatedVital('spo2', this.value); document.getElementById('val-inj-spo2').innerText = this.value + ' %'">
+                    </div>
+                    <div class="m-slider-row">
+                        <div class="m-slider-header"><span>Tremor Index</span><span class="m-slider-val" id="val-inj-tremor">${simulatedVitals.tremorIndex || 1.0} Hz</span></div>
+                        <input type="range" class="m-slider" id="mob-slider-tremor" min="0" max="12" value="${simulatedVitals.tremorIndex || 1.0}" oninput="updateSimulatedVital('tremor', this.value); document.getElementById('val-inj-tremor').innerText = this.value + ' Hz'">
+                    </div>
+                </div>
+            `;
+        }
+
+        function scanMobileBle() {
+            const pane = document.getElementById("mob-ble-discovered-pane");
+            const list = document.getElementById("mob-ble-list");
+            pane.style.display = "block";
+            list.innerHTML = `<div style="font-size:0.8rem; color:var(--text-secondary); text-align:center; padding:10px;"><i class="fa-solid fa-spinner fa-spin"></i> Scanning for active GATT channels...</div>`;
+            
+            setTimeout(() => {
+                list.innerHTML = `
+                    <div class="ble-list-item">
+                        <div>
+                            <div style="font-size:0.88rem; font-weight:600;">HypoBand-G5 Patch</div>
+                            <div style="font-size:0.72rem; color:var(--text-secondary);">MAC: D2:E5:C4:F3:11:AB</div>
+                        </div>
+                        <button class="m-btn m-btn-primary" style="width:auto; padding:6px 12px; font-size:0.76rem;" onclick="connectMobileBleDevice('HypoBand-G5 Patch', 'D2:E5:C4:F3:11:AB')">Pair</button>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        function connectMobileBleDevice(name, mac) {
+            bleConnected = true;
+            bleDeviceName = name;
+            apiGateway.handle("POST", "/api/devices/register", { Authorization: `Bearer ${sessionToken}` }, JSON.stringify({ deviceName: name, mac }));
+            renderView();
+        }
+
+        function connectMobileSimulator() {
+            connectMobileBleDevice("HypoGuard Mobile Simulator", "MOCK-MOBILE-GATT-22");
+        }
+
+        function disconnectMobileBle() {
+            bleConnected = false;
+            bleDeviceName = null;
+            renderView();
+        }
+
+        // ==========================================
+        // 6. PROFILE & ACCOUNT VIEW
+        // ==========================================
+        function renderProfileView() {
+            return `
+                <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:12px;">Settings</h2>
+                <div class="mobile-card" style="text-align:center; padding:24px 16px;">
+                    <i class="fa-solid fa-circle-user" style="font-size:4rem; color:var(--accent-cyan); margin-bottom:10px;"></i>
+                    <h3 style="font-size:1.2rem; font-weight:700;">${loggedUser.name}</h3>
+                    <p style="font-size:0.8rem; color:var(--text-secondary);">${loggedUser.email}</p>
+                </div>
+
+                <div class="mobile-card" style="padding:0; overflow:hidden;">
+                    <div style="padding:14px; border-bottom:1px solid var(--border-glass); display:flex; justify-content:space-between; font-size:0.88rem; cursor:pointer;" onclick="alert('Mock medical card configurations loaded.')">
+                        <span>Emergency Medical ID</span><i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+                    </div>
+                    <div style="padding:14px; border-bottom:1px solid var(--border-glass); display:flex; justify-content:space-between; font-size:0.88rem; cursor:pointer;" onclick="alert('Notification triggers enabled on watch synch.')">
+                        <span>Haptic Watch Triggers</span><i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+                    </div>
+                    <div style="padding:14px; border-bottom:1px solid var(--border-glass); display:flex; justify-content:space-between; font-size:0.88rem; cursor:pointer; color:var(--accent-cyan);" onclick="window.location.href='index.html'">
+                        <span>Back to Desktop Portal</span><i class="fa-solid fa-house-laptop"></i>
+                    </div>
+                    <div style="padding:14px; display:flex; justify-content:space-between; font-size:0.88rem; cursor:pointer; color:var(--danger);" onclick="handleMobileSignOut()">
+                        <span>Sign Out Account</span><i class="fa-solid fa-right-from-bracket"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. SOS OVERLAY & SIREN SYNTHESIS
+        // ==========================================
+        let mobAudioCtx = null;
+        let mobSirenInterval = null;
+
+        function triggerMobileSOSOverlay(vitals) {
+            const overlay = document.getElementById("phone-sos-overlay");
+            const info = document.getElementById("sos-vitals-info");
+            
+            overlay.style.display = "flex";
+            if (info) info.innerText = `Glucose: ${vitals.glucose} mg/dL | HR: ${vitals.heartRate} BPM | SpO2: ${vitals.spo2}% | Tremors: ${vitals.tremorIndex}Hz`;
+            
+            playMobileSiren();
+        }
+
+        function playMobileSiren() {
+            try {
+                if (!mobAudioCtx) {
+                    mobAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                if (mobSirenInterval) return;
+
+                mobSirenInterval = setInterval(() => {
+                    const osc = mobAudioCtx.createOscillator();
+                    const gain = mobAudioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(mobAudioCtx.destination);
+                    
+                    osc.frequency.value = (new Date().getSeconds() % 2 === 0) ? 900 : 1200;
+                    gain.gain.setValueAtTime(0.4, mobAudioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, mobAudioCtx.currentTime + 0.3);
+                    
+                    osc.start();
+                    osc.stop(mobAudioCtx.currentTime + 0.35);
+                }, 400);
+            } catch(e) {
+                // Audio synthesis blocked by browser user interaction policy
+            }
+        }
+
+        function stopMobileSiren() {
+            if (mobSirenInterval) {
+                clearInterval(mobSirenInterval);
+                mobSirenInterval = null;
+            }
+        }
+
+        function dismissMobileSOS() {
+            stopMobileSiren();
+            document.getElementById("phone-sos-overlay").style.display = "none";
+            
+            // Resolve alerts in database
+            db.update("alerts", { status: "active" }, { status: "resolved" });
+            
+            // Force reset simulator values to normal baseline to avoid re-trigger loop
+            simulatedVitals.glucose = 85;
+            simulatedVitals.heartRate = 72;
+            simulatedVitals.gsr = 250;
+            simulatedVitals.spo2 = 98;
+            simulatedVitals.tremorIndex = 1.0;
+            
+            syncMobileSlidersToSimulated();
+            switchMobileTab("dash");
+            renderView();
+        }
+
+        function syncMobileSlidersToSimulated() {
+            const slGlucose = document.getElementById("mob-slider-glucose");
+            const slHR = document.getElementById("mob-slider-heartRate");
+            const slSpO2 = document.getElementById("mob-slider-spo2");
+            const slTremor = document.getElementById("mob-slider-tremor");
+
+            if (slGlucose) {
+                slGlucose.value = simulatedVitals.glucose;
+                const lbl = document.getElementById("val-inj-glucose");
+                if (lbl) lbl.innerText = `${simulatedVitals.glucose} mg/dL`;
+            }
+            if (slHR) {
+                slHR.value = simulatedVitals.heartRate;
+                const lbl = document.getElementById("val-inj-hr");
+                if (lbl) lbl.innerText = `${simulatedVitals.heartRate} BPM`;
+            }
+            if (slSpO2) {
+                slSpO2.value = simulatedVitals.spo2;
+                const lbl = document.getElementById("val-inj-spo2");
+                if (lbl) lbl.innerText = `${simulatedVitals.spo2} %`;
+            }
+            if (slTremor) {
+                slTremor.value = Math.round(simulatedVitals.tremorIndex);
+                const lbl = document.getElementById("val-inj-tremor");
+                if (lbl) lbl.innerText = `${simulatedVitals.tremorIndex} Hz`;
+            }
+        }
+    </script>
+</body>
+</html>

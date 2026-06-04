@@ -1,0 +1,6 @@
+# IDE/VS Code configurations
+extensions/
+argv.json
+
+# Built packages
+hypoguard_app.zip
